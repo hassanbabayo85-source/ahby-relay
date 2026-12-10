@@ -71,11 +71,8 @@ HTML_PAGE = """<!doctype html>
     <h2>AHBY Phone Relay (Local Wi-Fi)</h2>
     <label>Room ID</label>
     <input id="roomId" value="ahby-room-1" />
-    <label>Page text to push (copy it on your phone, long-press here, tap Paste)</label>
-    <textarea id="pasteBox" placeholder="Paste the page text here, then tap Push Page Capture..."></textarea>
     <div class="row">
       <button type="button" class="btn-blue" onclick="refreshText()">Refresh Captured Text</button>
-      <button type="button" class="btn-green" onclick="pushPageCapture()">Push Page Capture</button>
     </div>
     <div class="row" style="align-items: center; justify-content: space-between;">
       <label style="margin: 0;">Captured Page Text (From PC)</label>
@@ -115,43 +112,6 @@ HTML_PAGE = """<!doctype html>
           document.getElementById("replyText").value = data.reply_text;
         }
         setStatus(`Loaded ${(data.captured_text || "").length} chars from room "${room}".`);
-      } catch (err) {
-        setStatus("Error: " + err.message);
-      }
-    }
-    async function pushPageCapture() {
-      const room = document.getElementById("roomId").value.trim() || "ahby-room-1";
-      const pasteEl = document.getElementById("pasteBox");
-      let textToPush = pasteEl.value;
-      if (!textToPush.trim() && window.isSecureContext && navigator.clipboard && navigator.clipboard.readText) {
-        try { textToPush = await navigator.clipboard.readText(); pasteEl.value = textToPush; } catch (_) {}
-      }
-      if (!textToPush.trim()) {
-        setStatus("Nothing to push. Copy the page text, long-press the paste box, tap Paste, then tap Push Page Capture.");
-        pasteEl.focus();
-        return;
-      }
-      setStatus("Pushing " + textToPush.length + " chars...");
-      try {
-        const res = await fetch("/capture", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            room_id: room,
-            captured_text: textToPush,
-            captured_url: window.location.href,
-            captured_at: new Date().toISOString()
-          })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
-        const check = await fetch("/state?room_id=" + encodeURIComponent(room));
-        const state = await check.json();
-        if ((state.captured_text || "") !== textToPush) {
-          throw new Error("Relay did not store the pushed text (room " + room + ")");
-        }
-        document.getElementById("capturedText").value = state.captured_text;
-        setStatus("Pushed and verified " + state.captured_text.length + " chars in room " + room + " at " + new Date().toLocaleTimeString() + ".");
       } catch (err) {
         setStatus("Error: " + err.message);
       }
