@@ -71,6 +71,7 @@ HTML_PAGE = """<!doctype html>
 <body>
   <div class="card">
     <h2>AHBY Phone Relay (Local Wi-Fi)</h2>
+    <div style="font-size: 10px; line-height: 1.1; color: #94a3b8; margin: 0; padding: 0;">Shortcut: <code>Ctrl+Shift+Y</code> — Type / Sync Reply</div>
     <label>Room ID</label>
     <input id="roomId" value="ahby-room-1" />
     <div class="row" style="align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: nowrap;">
@@ -88,10 +89,6 @@ HTML_PAGE = """<!doctype html>
     <div class="row" style="margin-top: 8px; gap: 8px; flex-wrap: nowrap;">
       <button type="button" class="btn-green" onclick="pushReply(false, false)">Push Reply to PC</button>
       <button type="button" class="btn-blue" onclick="pushReply(false, true)">Push Reply &amp; Start Writing</button>
-    </div>
-    <div class="status" style="color: #e2e8f0; margin-top: 12px;">
-      <strong>Extension Shortcuts Reference:</strong><br/>
-      • <code>Ctrl+Shift+Y</code> — Type / Sync Reply<br/>
     </div>
     <div id="statusBox" class="status">Ready on local Wi-Fi.</div>
   </div>
