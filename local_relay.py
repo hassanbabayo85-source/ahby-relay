@@ -76,6 +76,7 @@ HTML_PAGE = """<!doctype html>
     <div class="row" style="align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: nowrap;">
       <button type="button" class="btn-blue" style="flex: 0 0 auto; padding: 6px 10px; font-size: 12px; white-space: nowrap;" onclick="refreshText()">Refresh Captured Text</button>
       <button type="button" class="btn-blue" style="flex: 0 0 auto; padding: 6px 10px; font-size: 12px; white-space: nowrap;" onclick="copyBox('capturedText', 'Captured Text')">Copy Captured</button>
+      <button type="button" onclick="clearCaptured()" style="padding:6px 10px;font-size:12px;border:none;border-radius:6px;background:#374151;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;">Clear</button>
     </div>
     <textarea id="capturedText" placeholder="Captured page text will appear here..."></textarea>
     <div class="row" style="align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: nowrap;">
@@ -243,6 +244,10 @@ HTML_PAGE = """<!doctype html>
     refreshText();
     
 
+    function clearCaptured() {
+      document.getElementById("capturedText").value = "";
+      setStatus("Cleared captured text.");
+    }
     function clearReply() {
       const replyEl = document.getElementById("replyText");
       if (replyEl) {
