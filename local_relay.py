@@ -62,7 +62,9 @@ HTML_PAGE = """<!doctype html>
     .row { display: flex; gap: 10px; margin-top: 12px; }
     button { flex: 1; padding: 11px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
     .btn-blue { background: #2563eb; color: #fff; }
-    .btn-green { background: #16a34a; color: #fff; width: 100%; margin-top: 12px; }
+    button { padding: 6px 12px; font-size: 12px; line-height: 1.25; border-radius: 6px; }
+    .btn-green { background: #16a34a; color: #fff; flex: 1; min-width: 0; }
+    .btn-blue { flex: 1; min-width: 0; }
     .status { margin-top: 12px; padding: 10px; border-radius: 6px; background: #0f172a; border: 1px solid #334155; font-size: 13px; color: #93c5fd; word-break: break-word; }
   </style>
 </head>
@@ -84,7 +86,7 @@ HTML_PAGE = """<!doctype html>
       <button type="button" class="btn-blue" style="flex: 0 0 auto; padding: 6px 12px; font-size: 12px;" onclick="copyBox('replyText', 'Reply Text')">Copy Reply</button><button type="button" onclick="clearReply()" style="margin-left:6px;padding:6px 10px;font-size:12px;border:none;border-radius:6px;background:#374151;color:#fff;font-weight:600;cursor:pointer;">Clear</button>
     </div>
     <textarea id="replyText" placeholder="Write your answer here and push to PC..."></textarea>
-    <div class="row" style="margin-top: 8px;">
+    <div class="row" style="margin-top: 8px; gap: 8px;">
       <button type="button" class="btn-green" onclick="pushReply(false, false)">Push Reply to PC</button>
       <button type="button" class="btn-blue" onclick="pushReply(false, true)">Push Reply &amp; Start Writing</button>
     </div>
