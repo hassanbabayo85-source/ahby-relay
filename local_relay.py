@@ -212,33 +212,39 @@ HTML_PAGE = """<!doctype html>
       }
     }, { passive: true });
 
-    async function copyBox(elementId, label) {
-      const el = document.getElementById(elementId);
-      const val = (el && el.value) || "";
-      if (!val) {
+    async function copyBox(boxId, label) {
+      const el = document.getElementById(boxId);
+      const text = el ? el.value : "";
+      if (!text) {
         setStatus(`Nothing to copy in ${label}.`);
         return;
       }
+      if (document.activeElement && typeof document.activeElement.blur === "function") {
+        document.activeElement.blur();
+      }
       try {
-        if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(val);
-          setStatus(`Copied ${label} (${val.length} chars) to clipboard.`);
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          setStatus(`Copied ${text.length} chars from ${label}.`);
           return;
         }
       } catch (_) {}
-      try {
-        el.focus();
-        el.select();
-        el.setSelectionRange(0, val.length);
-        const ok = document.execCommand("copy");
-        if (ok) {
-          setStatus(`Copied ${label} (${val.length} chars) to clipboard.`);
-        } else {
-          setStatus(`Select & copy manually from ${label} (${val.length} chars).`);
-        }
-      } catch (_) {
-        setStatus(`Select & copy manually from ${label} (${val.length} chars).`);
-      }
+      const tmp = document.createElement("textarea");
+      tmp.value = text;
+      tmp.setAttribute("readonly", "");
+      tmp.setAttribute("inputmode", "none");
+      tmp.style.position = "fixed";
+      tmp.style.top = "-9999px";
+      tmp.style.left = "-9999px";
+      tmp.style.opacity = "0";
+      document.body.appendChild(tmp);
+      tmp.select();
+      tmp.setSelectionRange(0, tmp.value.length);
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (_) {}
+      tmp.blur();
+      document.body.removeChild(tmp);
+      setStatus(ok ? `Copied ${text.length} chars from ${label}.` : `Copy failed for ${label}.`);
     }
     refreshText();
     
