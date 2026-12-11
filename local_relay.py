@@ -71,8 +71,10 @@ HTML_PAGE = """<!doctype html>
 <body>
   <div class="card">
     <h2>AHBY Phone Relay (Local Wi-Fi)</h2>
-    <div style="font-size: 10px; line-height: 1.1; color: #94a3b8; margin: 0; padding: 0;">Shortcut: <code>Ctrl+Shift+Y</code> — Type / Sync Reply</div>
-    <label>Room ID</label>
+    <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin: 0; padding: 0;">
+      <label style="margin: 0; white-space: nowrap;">Room ID</label>
+      <span style="font-size: 10px; line-height: 1; color: #94a3b8; white-space: nowrap;">Shortcut: <code>Ctrl+Shift+Y</code> — Type / Sync Reply</span>
+    </div>
     <input id="roomId" value="ahby-room-1" />
     <div class="row" style="align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: nowrap;">
       <button type="button" class="btn-blue" style="flex: 0 0 auto; padding: 6px 10px; font-size: 12px; white-space: nowrap;" onclick="refreshText()">Refresh Captured Text</button>
