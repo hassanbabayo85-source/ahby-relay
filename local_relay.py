@@ -73,6 +73,7 @@ HTML_PAGE = """<!doctype html>
     <h2>AHBY Phone Relay (Local Wi-Fi)</h2>
     <label>Room ID</label>
     <input id="roomId" value="ahby-room-1" />
+    <textarea id="capturedText" placeholder="Captured page text will appear here..."></textarea>
     <div class="row" style="align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap;">
       <label style="margin: 0; white-space: nowrap;">Captured Page Text (From PC)</label>
       <div style="display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;">
@@ -80,7 +81,7 @@ HTML_PAGE = """<!doctype html>
         <button type="button" class="btn-blue" style="flex: 0 0 auto; padding: 6px 10px; font-size: 12px; white-space: nowrap;" onclick="copyBox('capturedText', 'Captured Text')">Copy Captured</button>
       </div>
     </div>
-    <textarea id="capturedText" placeholder="Captured page text will appear here..."></textarea>
+    <textarea id="replyText" placeholder="Write your answer here and push to PC..."></textarea>
     <div class="row" style="align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap;">
       <label style="margin: 0; white-space: nowrap;">Your Answer / Reply (To PC)</label>
       <div style="display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto;">
@@ -91,7 +92,6 @@ HTML_PAGE = """<!doctype html>
         <button type="button" class="btn-blue" style="flex: 0 0 auto; padding: 6px 10px; font-size: 12px; white-space: nowrap;" onclick="pushReply(false, true)">Push Reply &amp; Start Writing</button>
       </div>
     </div>
-    <textarea id="replyText" placeholder="Write your answer here and push to PC..."></textarea>
     <div class="status" style="color: #e2e8f0; margin-top: 12px;">
       <strong>Extension Shortcuts Reference:</strong><br/>
       • <code>Ctrl+Shift+Y</code> — Type / Sync Reply<br/>
