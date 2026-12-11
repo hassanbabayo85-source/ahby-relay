@@ -73,24 +73,20 @@ HTML_PAGE = """<!doctype html>
     <h2>AHBY Phone Relay (Local Wi-Fi)</h2>
     <label>Room ID</label>
     <input id="roomId" value="ahby-room-1" />
+    <div class="row" style="align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: nowrap;">
+      <button type="button" class="btn-blue" style="flex: 0 0 auto; padding: 6px 10px; font-size: 12px; white-space: nowrap;" onclick="refreshText()">Refresh Captured Text</button>
+      <button type="button" class="btn-blue" style="flex: 0 0 auto; padding: 6px 10px; font-size: 12px; white-space: nowrap;" onclick="copyBox('capturedText', 'Captured Text')">Copy Captured</button>
+    </div>
     <textarea id="capturedText" placeholder="Captured page text will appear here..."></textarea>
-    <div class="row" style="align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap;">
-      <label style="margin: 0; white-space: nowrap;">Captured Page Text (From PC)</label>
-      <div style="display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;">
-        <button type="button" class="btn-blue" style="flex: 0 0 auto; padding: 6px 10px; font-size: 12px; white-space: nowrap;" onclick="refreshText()">Refresh Captured Text</button>
-        <button type="button" class="btn-blue" style="flex: 0 0 auto; padding: 6px 10px; font-size: 12px; white-space: nowrap;" onclick="copyBox('capturedText', 'Captured Text')">Copy Captured</button>
-      </div>
+    <div class="row" style="align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: nowrap;">
+      <button type="button" onclick="pushReply(true)" style="padding:5px 9px;font-size:11.5px;border:none;border-radius:6px;background:#d97706;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;">Repair Edit</button>
+      <button type="button" class="btn-blue" style="flex: 0 0 auto; padding: 6px 10px; font-size: 12px; white-space: nowrap;" onclick="copyBox('replyText', 'Reply Text')">Copy Reply</button>
+      <button type="button" onclick="clearReply()" style="padding:6px 10px;font-size:12px;border:none;border-radius:6px;background:#374151;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;">Clear</button>
     </div>
     <textarea id="replyText" placeholder="Write your answer here and push to PC..."></textarea>
-    <div class="row" style="align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap;">
-      <label style="margin: 0; white-space: nowrap;">Your Answer / Reply (To PC)</label>
-      <div style="display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto;">
-        <button type="button" onclick="pushReply(true)" style="padding:5px 9px;font-size:11.5px;border:none;border-radius:6px;background:#d97706;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;">Repair Edit</button>
-        <button type="button" class="btn-blue" style="flex: 0 0 auto; padding: 6px 10px; font-size: 12px; white-space: nowrap;" onclick="copyBox('replyText', 'Reply Text')">Copy Reply</button>
-        <button type="button" onclick="clearReply()" style="padding:6px 10px;font-size:12px;border:none;border-radius:6px;background:#374151;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;">Clear</button>
-        <button type="button" class="btn-green" style="flex: 0 0 auto; padding: 6px 10px; font-size: 12px; white-space: nowrap;" onclick="pushReply(false, false)">Push Reply to PC</button>
-        <button type="button" class="btn-blue" style="flex: 0 0 auto; padding: 6px 10px; font-size: 12px; white-space: nowrap;" onclick="pushReply(false, true)">Push Reply &amp; Start Writing</button>
-      </div>
+    <div class="row" style="margin-top: 8px; gap: 8px; flex-wrap: nowrap;">
+      <button type="button" class="btn-green" onclick="pushReply(false, false)">Push Reply to PC</button>
+      <button type="button" class="btn-blue" onclick="pushReply(false, true)">Push Reply &amp; Start Writing</button>
     </div>
     <div class="status" style="color: #e2e8f0; margin-top: 12px;">
       <strong>Extension Shortcuts Reference:</strong><br/>
