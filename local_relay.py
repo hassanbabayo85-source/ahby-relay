@@ -20,6 +20,8 @@ def _blank(room):
         "captured_at": "",
         "reply_text": "",
         "reply_at": "",
+        "ctrl_a_nonce": "",
+        "ctrl_a_at": "",
     }
 
 HTML_PAGE = """<!doctype html>
@@ -80,6 +82,7 @@ HTML_PAGE = """<!doctype html>
       <button type="button" class="btn-blue" style="flex: 0 0 auto; padding: 6px 10px; font-size: 12px; white-space: nowrap;" onclick="refreshText()">Refresh Captured Text</button>
       <button type="button" class="btn-blue" style="flex: 0 0 auto; padding: 6px 10px; font-size: 12px; white-space: nowrap;" onclick="copyBox('capturedText', 'Captured Text')">Copy Captured</button>
       <button type="button" onclick="clearCaptured()" style="padding:6px 10px;font-size:12px;border:none;border-radius:6px;background:#374151;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;">Clear</button>
+      <button type="button" onclick="triggerCtrlA()" style="padding:6px 10px;font-size:12px;border:none;border-radius:6px;background:#7c3aed;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;">Ctrl+A</button>
     </div>
     <textarea id="capturedText" placeholder="Captured page text will appear here..."></textarea>
     <div class="row" style="align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: nowrap;">
@@ -249,6 +252,27 @@ HTML_PAGE = """<!doctype html>
     refreshText();
     
 
+    async function triggerCtrlA() {
+      const room = document.getElementById("roomId").value.trim() || "ahby-room-1";
+      const nonce = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+      setStatus("Sending Ctrl+A to active box on PC...");
+      try {
+        const res = await fetch("/ctrl_a", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            room_id: room,
+            ctrl_a_nonce: nonce,
+            ctrl_a_at: new Date().toISOString()
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+        setStatus("Ctrl+A sent to PC room " + room + ". Click Refresh Captured Text.");
+      } catch (err) {
+        setStatus("Error: " + err.message);
+      }
+    }
     function clearCaptured() {
       document.getElementById("capturedText").value = "";
       setStatus("Cleared captured text.");
@@ -345,7 +369,7 @@ class RelayHandler(BaseHTTPRequestHandler):
             return
 
         path = urlparse(self.path).path
-        if path not in ("/capture", "/reply"):
+        if path not in ("/capture", "/reply", "/ctrl_a"):
             self._json(404, {"error": "Not found"})
             return
         if path == "/capture" and not str(payload.get("captured_text", "")).strip():
@@ -367,6 +391,14 @@ class RelayHandler(BaseHTTPRequestHandler):
                     st["reply_text"] = ""
                     st["reply_at"] = ""
                     chars = len(st["captured_text"])
+                elif path == "/ctrl_a":
+                    nonce = str(payload.get("ctrl_a_nonce") or payload.get("nonce") or "").strip()
+                    if not nonce:
+                        import time
+                        nonce = str(int(time.time() * 1000))
+                    st["ctrl_a_nonce"] = nonce
+                    st["ctrl_a_at"] = str(payload.get("ctrl_a_at") or "")
+                    chars = len(nonce)
                 else:
                     st["reply_text"] = str(payload.get("reply_text", ""))
                     st["mode"] = str(payload.get("mode") or "replace")
