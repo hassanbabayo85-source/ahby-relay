@@ -22,6 +22,8 @@ def _blank(room):
         "reply_at": "",
         "ctrl_a_nonce": "",
         "ctrl_a_at": "",
+        "page_capture_nonce": "",
+        "page_capture_at": "",
     }
 
 HTML_PAGE = """<!doctype html>
@@ -29,7 +31,6 @@ HTML_PAGE = """<!doctype html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AHBY Phone Relay (Local Wi-Fi)</title>
   <style>
     body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
     .card { max-width: 640px; margin: auto; background: #1e293b; padding: 16px; border-radius: 10px; }
@@ -72,7 +73,6 @@ HTML_PAGE = """<!doctype html>
 </head>
 <body>
   <div class="card">
-    <h2>AHBY Phone Relay (Local Wi-Fi)</h2>
     <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin: 0; padding: 0;">
       <label style="margin: 0; white-space: nowrap;">Room ID</label>
       <span style="font-size: 10px; line-height: 1; color: #94a3b8; white-space: nowrap;">Shortcut: <code>Ctrl+Shift+Y</code> — Type / Sync Reply</span>
@@ -83,6 +83,7 @@ HTML_PAGE = """<!doctype html>
       <button type="button" class="btn-blue" style="flex: 0 0 auto; padding: 6px 10px; font-size: 12px; white-space: nowrap;" onclick="copyBox('capturedText', 'Captured Text')">Copy Captured</button>
       <button type="button" onclick="clearCaptured()" style="padding:6px 10px;font-size:12px;border:none;border-radius:6px;background:#374151;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;">Clear</button>
       <button type="button" onclick="triggerCtrlA()" style="padding:6px 10px;font-size:12px;border:none;border-radius:6px;background:#7c3aed;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;">Ctrl+A</button>
+      <button type="button" onclick="triggerPushPageCapture()" style="padding:6px 10px;font-size:12px;border:none;border-radius:6px;background:#0284c7;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;">Push Page Capture</button>
     </div>
     <textarea id="capturedText" placeholder="Captured page text will appear here..."></textarea>
     <div class="row" style="align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: nowrap;">
@@ -273,6 +274,30 @@ HTML_PAGE = """<!doctype html>
         setStatus("Error: " + err.message);
       }
     }
+    async function triggerPushPageCapture() {
+      const room = document.getElementById("roomId").value.trim() || "ahby-room-1";
+      const nonce = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+      if (document.activeElement && typeof document.activeElement.blur === "function") {
+        document.activeElement.blur();
+      }
+      setStatus("Requesting full page capture from PC...");
+      try {
+        const res = await fetch("/page_capture", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            room_id: room,
+            page_capture_nonce: nonce,
+            page_capture_at: new Date().toISOString()
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+        setStatus("Page capture requested for room " + room + ". Click Refresh Captured Text.");
+      } catch (err) {
+        setStatus("Error: " + err.message);
+      }
+    }
     function clearCaptured() {
       document.getElementById("capturedText").value = "";
       setStatus("Cleared captured text.");
@@ -369,7 +394,7 @@ class RelayHandler(BaseHTTPRequestHandler):
             return
 
         path = urlparse(self.path).path
-        if path not in ("/capture", "/reply", "/ctrl_a"):
+        if path not in ("/capture", "/reply", "/ctrl_a", "/page_capture"):
             self._json(404, {"error": "Not found"})
             return
         if path == "/capture" and not str(payload.get("captured_text", "")).strip():
@@ -391,6 +416,14 @@ class RelayHandler(BaseHTTPRequestHandler):
                     st["reply_text"] = ""
                     st["reply_at"] = ""
                     chars = len(st["captured_text"])
+                elif path == "/page_capture":
+                    nonce = str(payload.get("page_capture_nonce") or payload.get("nonce") or "").strip()
+                    if not nonce:
+                        import time
+                        nonce = str(int(time.time() * 1000))
+                    st["page_capture_nonce"] = nonce
+                    st["page_capture_at"] = str(payload.get("page_capture_at") or "")
+                    chars = len(nonce)
                 elif path == "/ctrl_a":
                     nonce = str(payload.get("ctrl_a_nonce") or payload.get("nonce") or "").strip()
                     if not nonce:
