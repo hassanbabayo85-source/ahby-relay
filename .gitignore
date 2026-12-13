@@ -1,3 +1,4 @@
+*.bak-*
 __pycache__/
 *.py[cod]
-*.bak-*
+shot_key.txt

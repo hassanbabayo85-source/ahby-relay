@@ -12,7 +12,7 @@ KEY = KEY_FILE.read_text().strip()
 
 _lock = threading.Lock()
 _pending = None  # (id, time requested)
-_latest = {"nonce": "", "image": "", "error": ""}
+_latest = {"nonce": "", "images": [], "error": ""}
 
 
 def _send(h, code, body, ctype="application/json"):
@@ -48,12 +48,13 @@ def _handle(h, method):
         _send(h, 200, {"id": job[0] if fresh else None})
     elif method == "POST" and url.path == "/shot/upload":
         size = int(h.headers.get("Content-Length", 0))
-        if size > 25_000_000:
+        if size > 60_000_000:
             _send(h, 413, {"error": "too large"})
             return True
         msg = json.loads(h.rfile.read(size))
         with _lock:
-            _latest.update(nonce=msg["id"], image=msg.get("image", ""), error=msg.get("error", ""))
+            _latest.clear()
+            _latest.update(nonce=msg["id"], images=msg.get("images", []), error=msg.get("error", ""))
         _send(h, 200, {"ok": True})
     elif method == "GET" and url.path == "/shot/latest":
         since = parse_qs(url.query).get("since", [""])[0]

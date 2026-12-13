@@ -325,6 +325,7 @@ HTML_PAGE = """<!doctype html>
     }
 
   </script>
+<script src="/shot/ui.js"></script>
 </body>
 </html>
 """
@@ -451,6 +452,7 @@ class RelayHandler(BaseHTTPRequestHandler):
         print("[LOCAL-RELAY]", format % args)
 
 if __name__ == "__main__":
+    import shot_addon; shot_addon.install(RelayHandler)
     server = ThreadingHTTPServer(("0.0.0.0", 8787), RelayHandler)
     print("Local relay running on http://0.0.0.0:8787")
     server.serve_forever()
