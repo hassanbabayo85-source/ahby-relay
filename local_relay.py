@@ -94,6 +94,7 @@ HTML_PAGE = """<!doctype html>
     <textarea id="replyText" placeholder="Write your answer here and push to PC..."></textarea>
     <div class="row" style="margin-top: 8px; gap: 8px; flex-wrap: nowrap;">
       <button type="button" class="btn-green" onclick="pushReply(false, false)">Push Reply to PC</button>
+      <button type="button" id="shotBtn" style="padding:10px 12px;font-size:13px;border:none;border-radius:8px;background:#059669;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;">Shot</button>
       <button type="button" class="btn-blue" onclick="pushReply(false, true)">Push Reply &amp; Start Writing</button>
     </div>
     <div id="statusBox" class="status">Ready on local Wi-Fi.</div>
