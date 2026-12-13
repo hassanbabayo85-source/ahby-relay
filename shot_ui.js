@@ -1,9 +1,11 @@
 (() => {
+  const DEFAULT_KEY = '66bd6087';
   const store = {
     get: k => { try { return localStorage.getItem(k) || ""; } catch { return ""; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
   };
-  let key = store.get("shotKey");
+  let key = store.get("shotKey") || DEFAULT_KEY;
+  store.set("shotKey", key);
   let seen = store.get("shotNonce");
 
   const btn = document.createElement("button");
@@ -12,44 +14,66 @@
   btn.textContent = "Shot";
 
   const panel = document.createElement("div");
+  panel.id = "shotPanel";
+  panel.style.cssText = "margin-top:8px;font-size:12px;color:#cbd5e1;";
   const status = document.createElement("div");
+  status.id = "shotStatus";
   const link = document.createElement("a");
   const img = document.createElement("img");
-  img.style.cssText = "max-width:100%;display:block";
+  img.style.cssText = "max-width:100%;display:block;margin-top:6px;border-radius:6px;";
   link.hidden = true;
   link.append("Save screenshot", img);
   panel.append(status, link);
 
   function place() {
-    if (btn.isConnected) return true;
+    const existing = document.getElementById("shotBtn");
+    if (existing && existing.isConnected) return true;
     const push = [...document.querySelectorAll("button")]
       .find(b => /Push\s+Reply\s*(&|and)\s*Start\s+Writing/i.test(b.textContent));
     if (!push) return false;
     btn.className = push.className;
     if (push.getAttribute("style")) btn.setAttribute("style", push.getAttribute("style"));
     push.before(btn);
-    push.parentElement.after(panel);
+    if (!document.getElementById("shotPanel")) {
+      push.parentElement.after(panel);
+    }
+    console.log("[SHOT] Shot button placed before Push Reply & Start Writing");
     return true;
   }
 
-  const api = (path, opts = {}) =>
-    fetch(path, { ...opts, cache: "no-store", headers: { "X-Shot-Key": key } });
+  const api = (path, opts = {}) => {
+    const hdrs = Object.assign({ "X-Shot-Key": key }, opts.headers || {});
+    return fetch(path, Object.assign({}, opts, { cache: "no-store", headers: hdrs }));
+  };
 
-  btn.onclick = async () => {
+  async function onShotClick(ev) {
+    if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
     if (!key) {
-      key = (prompt("Shot key (printed when the relay starts)") || "").trim();
+      key = (prompt("Shot key") || DEFAULT_KEY || "").trim();
       store.set("shotKey", key);
     }
+    console.log("[SHOT] Button clicked -> sending POST /shot/request");
+    status.textContent = "Sending POST /shot/request...";
     try {
       const r = await api("/shot/request", { method: "POST" });
+      const txt = await r.text();
+      console.log("[SHOT] POST /shot/request response:", r.status, txt);
       if (r.status === 403) {
-        key = ""; store.set("shotKey", "");
-        status.textContent = "Wrong key. Tap Shot again.";
+        key = DEFAULT_KEY;
+        store.set("shotKey", key);
+        status.textContent = "Key reset (403). Tap Shot again.";
+      } else if (r.ok) {
+        status.textContent = "Capturing…";
       } else {
-        status.textContent = r.ok ? "Capturing…" : "Relay error " + r.status;
+        status.textContent = "Relay error " + r.status + ": " + txt;
       }
-    } catch { status.textContent = "Cannot reach the relay."; }
-  };
+    } catch (err) {
+      console.error("[SHOT] POST /shot/request failed:", err);
+      status.textContent = "Cannot reach relay: " + err.message;
+    }
+  }
+
+  btn.addEventListener("click", onShotClick);
 
   let shownUrl = "";
   async function poll() {

@@ -37,6 +37,7 @@ def _handle(h, method):
         _send(h, 403, {"error": "bad key"})
         return True
     if method == "POST" and url.path == "/shot/request":
+        print(f"[shot] POST /shot/request from {h.client_address[0]}", flush=True)
         with _lock:
             _pending = (str(time.time_ns()), time.time())
         _send(h, 200, {"id": _pending[0]})
