@@ -83,11 +83,11 @@ HTML_PAGE = """<!doctype html>
       <button type="button" class="btn-blue" style="flex: 0 0 auto; padding: 6px 10px; font-size: 12px; white-space: nowrap;" onclick="copyBox('capturedText', 'Captured Text')">Copy Captured</button>
       <button type="button" onclick="clearCaptured()" style="padding:6px 10px;font-size:12px;border:none;border-radius:6px;background:#374151;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;">Clear</button>
       <button type="button" onclick="triggerCtrlA()" style="padding:6px 10px;font-size:12px;border:none;border-radius:6px;background:#7c3aed;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;">Ctrl+A</button>
-      <button type="button" onclick="triggerPushPageCapture()" style="padding:6px 10px;font-size:12px;border:none;border-radius:6px;background:#0284c7;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;">Push Page Capture</button>
     </div>
     <textarea id="capturedText" placeholder="Captured page text will appear here..."></textarea>
     <div class="row" style="align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: nowrap;">
       <button type="button" onclick="pushReply(true)" style="padding:5px 9px;font-size:11.5px;border:none;border-radius:6px;background:#d97706;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;">Repair Edit</button>
+      <button type="button" onclick="triggerPushPageCapture()" style="padding:6px 10px;font-size:12px;border:none;border-radius:6px;background:#0284c7;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;">Push Page Capture</button>
       <button type="button" class="btn-blue" style="flex: 0 0 auto; padding: 6px 10px; font-size: 12px; white-space: nowrap;" onclick="copyBox('replyText', 'Reply Text')">Copy Reply</button>
       <button type="button" onclick="clearReply()" style="padding:6px 10px;font-size:12px;border:none;border-radius:6px;background:#374151;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;">Clear</button>
     </div>
